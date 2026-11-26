@@ -1,5 +1,7 @@
 # Hypr Markets MCP server
 
+[![Hypr Markets MCP connector](https://glama.ai/mcp/connectors/markets.hypr.app/operator/badges/score.svg)](https://glama.ai/mcp/connectors/markets.hypr.app/operator)
+
 Create and run a white-label [Hyperliquid](https://hyperliquid.xyz) trading terminal from an AI agent.
 
 [Hypr Markets](https://app.hypr.markets) is a white-label terminal suite on Hyperliquid. With this MCP server an agent can
