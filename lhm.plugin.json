@@ -4,7 +4,7 @@
   "cloudEndpoint": "https://app.hypr.markets/api/mcp",
   "description": "Create and run a white-label Hyperliquid trading terminal from an AI agent: brand, markets, builder fees, preview and owner-approved publishing. It never places trades.",
   "homepage": "https://app.hypr.markets",
-  "identifier": "hypr-markets",
+  "identifier": "dylanpersonguy-hypr-markets-mcp",
   "name": "Hypr Markets",
   "prompts": [
     {
