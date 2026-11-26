@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "hypr-markets": {
+      "url": "https://app.hypr.markets/api/mcp/oauth"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "markets.hypr.app/operator",
+  "title": "Hypr Markets operator",
+  "description": "Create and run a white-label Hyperliquid trading terminal from an AI agent.",
+  "version": "1.0.0",
+  "websiteUrl": "https://app.hypr.markets",
+  "repository": {
+    "url": "https://github.com/dylanpersonguy/hypr-markets-mcp",
+    "source": "github"
+  },
+  "icons": [
+    { "src": "https://app.hypr.markets/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://app.hypr.markets/api/mcp/oauth"
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://app.hypr.markets/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional. Bearer <agent API key> returned by create_broker. Without it, describe_options and create_broker still work and every other tool accepts the key as its apiKey argument.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
