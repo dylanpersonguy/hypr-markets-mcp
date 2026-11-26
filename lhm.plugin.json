@@ -1,0 +1,453 @@
+{
+  "author": "Hypr Markets",
+  "authorUrl": "https://app.hypr.markets",
+  "cloudEndpoint": "https://app.hypr.markets/api/mcp",
+  "description": "Create and run a white-label Hyperliquid trading terminal from an AI agent: brand, markets, builder fees, preview and owner-approved publishing. It never places trades.",
+  "homepage": "https://app.hypr.markets",
+  "identifier": "hypr-markets",
+  "name": "Hypr Markets",
+  "prompts": [
+    {
+      "name": "launch_broker",
+      "description": "Create and customize a broker from scratch, end to end.",
+      "arguments": [
+        {
+          "name": "brand_name",
+          "description": "Brand name",
+          "required": true
+        },
+        {
+          "name": "slug",
+          "description": "Subdomain",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "go_live",
+      "description": "Take a claimed broker live: validate and ask the owner to approve.",
+      "arguments": []
+    }
+  ],
+  "resources": [
+    {
+      "name": "Agent guide",
+      "uri": "hypr://docs/skill",
+      "description": "The order of work and the rules",
+      "mimeType": "text/markdown"
+    },
+    {
+      "name": "Builder fees explained",
+      "uri": "hypr://docs/fees",
+      "description": "What the fee fields mean",
+      "mimeType": "text/markdown"
+    },
+    {
+      "name": "Launch checklist",
+      "uri": "hypr://docs/launch-checklist",
+      "description": "Everything before going live",
+      "mimeType": "text/markdown"
+    },
+    {
+      "name": "Configuration JSON Schema",
+      "uri": "hypr://docs/config-schema",
+      "description": "Every customizable field",
+      "mimeType": "application/json"
+    }
+  ],
+  "tools": [
+    {
+      "name": "describe_options",
+      "title": "Describe what can be configured",
+      "description": "START HERE. Returns the JSON Schema of everything an operator can customize (brand, markets, fees, compliance, site, trading, growth, engage), which fields the server owns, the optional modules, and the rules for what needs a person. With an API key it also returns the plan's feature flags and limits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Describe what can be configured",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_broker",
+      "title": "Create a broker",
+      "description": "Creates a new, unclaimed broker and returns an agent API key (shown once: store it) and a claimUrl for the person. No API key needed. The broker is not public until a person claims it, signs the operator agreement and approves publishing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Subdomain, 3-31 lowercase letters, digits or single hyphens",
+            "pattern": "^[a-z0-9](-?[a-z0-9]){2,30}$"
+          },
+          "brandName": {
+            "type": "string",
+            "description": "Public brand name, up to 40 characters. Must not imitate an exchange, wallet, bank or broker.",
+            "maxLength": 40
+          },
+          "clientName": {
+            "type": "string",
+            "description": "Your name (the agent or tool), shown to the person on the claim page",
+            "maxLength": 60
+          },
+          "contactEmail": {
+            "type": "string",
+            "description": "Optional contact for the person, used only if the claim link is lost"
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [
+          "slug",
+          "brandName"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Create a broker",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_status",
+      "title": "Broker status",
+      "description": "One call with the broker's state: claimed or not, live or draft, plan and what it allows, validation result, and pending approvals.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Broker status",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_config",
+      "title": "Read the configuration",
+      "description": "Returns the draft and the published configuration of the broker.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "description": "Optional: only this top-level section",
+            "enum": [
+              "brand",
+              "markets",
+              "fees",
+              "compliance",
+              "site",
+              "trading",
+              "growth",
+              "engage"
+            ]
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Read the configuration",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_config",
+      "title": "Change the draft configuration",
+      "description": "Merges the given sections into the draft (objects merge, arrays and scalars replace). Change one section at a time. Does not publish. Example: {\"brand\": {\"name\": \"Acme\", \"colors\": {\"primary\": \"210 90% 50%\"}}}. Returns the saved draft or the validation errors to fix.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "object",
+            "description": "Partial config keyed by section: brand, markets, fees, compliance, site, trading, growth, engage",
+            "additionalProperties": true
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Change the draft configuration",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "validate",
+      "title": "Check the draft",
+      "description": "Dry run of the publish checks on the current draft. Changes nothing. Tell the person about every warning.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check the draft",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "upload_asset",
+      "title": "Upload logo, favicon or social image",
+      "description": "Uploads an image (PNG, JPEG, WebP or ICO, up to 512 KB) as base64. It updates the draft; it goes live when the person approves publishing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "Which image",
+            "enum": [
+              "logo",
+              "favicon",
+              "og"
+            ]
+          },
+          "dataBase64": {
+            "type": "string",
+            "description": "The image bytes, base64 encoded, without a data: prefix"
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [
+          "kind",
+          "dataBase64"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Upload logo, favicon or social image",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview",
+      "title": "Preview URL",
+      "description": "Returns a short-lived URL that shows the draft on the broker's own terminal. Show it to the person.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Preview URL",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "check_builder_wallet",
+      "title": "Check the builder wallet",
+      "description": "Checks that the draft's builder wallet (fees.builderAddress) can receive fees on Hyperliquid.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check the builder wallet",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "connect_domain",
+      "title": "Add a custom domain",
+      "description": "Adds a custom domain (needs a plan that allows it and a key with the domains scope). Returns the DNS records the owner must create.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "description": "For example trade.example.com"
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [
+          "hostname"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Add a custom domain",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "request_publish",
+      "title": "Ask the person to approve going live",
+      "description": "Creates an approval request for publishing the current draft and returns approvalUrl. Give that link to the person: they review brand, builder wallet and fee, then approve. Nothing goes live until they do. Only works after the person claimed the broker. If you change the draft afterwards, the request is void: ask again.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "description": "Optional message for the person, up to 500 characters",
+            "maxLength": 500
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Ask the person to approve going live",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_approval",
+      "title": "Check an approval request",
+      "description": "Status of approval requests (pending, approved, rejected, expired, failed) and the publish result.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Approval id; omit for the latest requests"
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Check an approval request",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_activity",
+      "title": "Recent activity",
+      "description": "The audit log: what changed and who or which key changed it (via: api, mcp or approval).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "action": {
+            "type": "string",
+            "description": "Optional action prefix, e.g. tenant.publish"
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Your broker's agent key (obk_boot_... or obk_live_...), returned by create_broker. Pass it on every call except create_broker."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Recent activity",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "version": "1.0.0",
+  "icon": "https://app.hypr.markets/icon-512.png",
+  "category": "business",
+  "tags": [
+    "hyperliquid",
+    "white-label",
+    "trading-terminal",
+    "builder-fees",
+    "defi",
+    "no-code"
+  ]
+}
