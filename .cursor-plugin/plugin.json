@@ -4,7 +4,7 @@
   "description": "Launch a white-label Hyperliquid trading terminal from Cursor: brand, markets, builder fees, preview and go-live approval, through the Hypr Markets MCP server.",
   "author": { "name": "Hypr Markets" },
   "homepage": "https://app.hypr.markets",
-  "repository": "https://github.com/dylanpersonguy/hypr-markets-mcp",
+  "repository": "https://github.com/hypr-markets/hypr-markets-mcp",
   "license": "MIT",
   "keywords": ["hyperliquid", "white-label", "trading-terminal", "builder-fees", "mcp", "defi"],
   "logo": "assets/logo.svg"

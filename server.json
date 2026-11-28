@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "websiteUrl": "https://app.hypr.markets",
   "repository": {
-    "url": "https://github.com/dylanpersonguy/hypr-markets-mcp",
+    "url": "https://github.com/hypr-markets/hypr-markets-mcp",
     "source": "github"
   },
   "icons": [
